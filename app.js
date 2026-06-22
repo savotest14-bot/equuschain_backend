@@ -44,7 +44,7 @@ transporter.verify((error, success) => {
 });
 
 function generateAdminTemplate(data, baseUrl) {
-  const logoUrl = `${baseUrl}/assets/logo.png`;
+
 
   return `
   <div style="
@@ -64,10 +64,10 @@ function generateAdminTemplate(data, baseUrl) {
       text-align:center;
     ">
       <img
-        src="${logoUrl}"
-        alt="EquusChain"
-        style="height:70px;"
-      />
+  src="cid:equuschainlogo"
+  alt="EquusChain"
+  style="height:70px;"
+/>
     </div>
 
     <div style="padding:30px">
@@ -147,8 +147,8 @@ function generateAdminTemplate(data, baseUrl) {
   `;
 }
 
-function generateClientTemplate(data, baseUrl) {
-  const logoUrl = `${baseUrl}/assets/logo.png`;
+function generateClientTemplate(data) {
+
 
   return `
   <div style="
@@ -167,11 +167,11 @@ function generateClientTemplate(data, baseUrl) {
       text-align:center;
       padding:35px;
     ">
-      <img
-        src="${logoUrl}"
-        alt="EquusChain"
-        style="height:70px;"
-      />
+     <img
+  src="cid:equuschainlogo"
+  alt="EquusChain"
+  style="height:70px;"
+/>
     </div>
 
     <div style="padding:35px">
@@ -201,6 +201,16 @@ function generateClientTemplate(data, baseUrl) {
       <p>
         Our team will review your submission and contact you if further information is required.
       </p>
+
+      <p>
+  For compliance-related enquiries, please contact
+  <a
+    href="mailto:compliance@equuschain.io"
+    style="color:#8A6A35;text-decoration:none;"
+  >
+    compliance@equuschain.io
+  </a>
+</p>
 
       <p>
         Regards,<br>
@@ -243,7 +253,6 @@ app.post('/api/enquiry', async (req, res) => {
   }
 
   const adminEmail = process.env.SMTP_USER;
-  const baseUrl = `${req.protocol}://${req.get('host')}`;
   const adminMailOptions = {
     from: `"EquusChain Website" <${adminEmail}>`,
     to: adminEmail,
@@ -257,9 +266,14 @@ app.post('/api/enquiry', async (req, res) => {
       note,
       newsletterOptIn,
       submittedAt
-    },
-      baseUrl
-    )
+    }),
+    attachments: [
+      {
+        filename: 'equuschain-logo.png',
+        path: path.join(__dirname, 'assets/logo.png'),
+        cid: 'equuschainlogo'
+      }
+    ]
   };
 
   const clientMailOptions = {
@@ -270,9 +284,14 @@ app.post('/api/enquiry', async (req, res) => {
       name,
       profile,
       primaryInterest
-    },
-      baseUrl
-    )
+    }),
+    attachments: [
+      {
+        filename: 'equuschain-logo.png',
+        path: path.join(__dirname, 'assets/logo.png'),
+        cid: 'equuschainlogo'
+      }
+    ]
   };
 
   try {
@@ -283,7 +302,7 @@ app.post('/api/enquiry', async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Enquiry submitted successfully.'
+      message: 'Request received successfully and is under review.'
     });
   } catch (err) {
     console.error(err);
